@@ -35,6 +35,8 @@ No celular, fora da tela cheia, o "R$" sai de cada célula (o canto da planilha 
 
 A tela de entrar tem dois lados. Num fica a **capa**, que é só deste sistema: o nome, um título, uma frase, dois celulares com telas de verdade e uma figura. No outro, o **cartão de entrar**, igual em todos os sistemas. O visual é o `frontend/css/login.css`, uma **cópia idêntica em todos**: o que mudar num, copie pros outros. Os textos ficam no `index.html` (`class="auth__intro capa"`), e as imagens, em `frontend/img/login/`: `fluxo-…` (`-1` é o celular da frente, `-2` o de trás, cada um no claro e no escuro, e `-figura`). Os celulares são fotos das telas: se uma delas mudar muito, troque o arquivo por uma foto nova, com o mesmo nome e o mesmo tamanho.
 
+No topo da página fica o botão **Acessar outros sistemas**, que leva para a página com todos os sistemas da Financial Experts (https://financialexperts.github.io/). Na tela estreita ele encurta para "Outros sistemas" e, depois de entrar, fica só o ícone. O visual dele é o `frontend/css/outros-sistemas.css`, também uma cópia idêntica em todos.
+
 ## Entrar com o Google
 
 Nas telas de entrar e de criar conta, o botão **Continuar com o Google** entra com a conta do Google, sem senha: quem ainda não tem conta ganha uma na hora (com o nome da conta do Google) e passa pela primeira configuração normalmente; quem já tem conta com o mesmo e-mail entra nela mesma.
@@ -52,6 +54,7 @@ frontend/
   css/styles.css                todo o estilo visual
   css/tela-cheia.css            a janela da planilha em tela cheia (a mesma no Simulador da Cíntia)
   css/login.css                 a tela de entrar (a mesma em todos os sistemas)
+  css/outros-sistemas.css       o botão Acessar outros sistemas (o mesmo em todos)
   img/login/                    as imagens da capa da tela de entrar
   img/link-*.jpg                a imagem da prévia do link (WhatsApp)
   js/config.js                  URL e chave do Supabase
