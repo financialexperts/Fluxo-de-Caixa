@@ -515,19 +515,25 @@ input{font:inherit}
 .tc .sheet__un{display:inline}
 .tc .sheet__corner{min-width:0;padding:8px 10px}
 .tc .sheet__monthhead,.tc .sheet__rowhead{min-width:0}
-.tc .monthcell{min-height:44px;padding:6px 8px}
+.tc .monthcell{gap:4px;min-height:44px;padding:6px 5px}
 .tc .monthcell__name{font-size:13px}
 .tc .sheet__rowhead--label{padding:10px;font-size:14px;white-space:nowrap}
 .tc .rowhead{min-height:42px;padding:4px 4px 4px 6px}
-.tc .rowhead__name{max-width:130px;font-size:14px}
-.tc .cellbox{min-height:42px;padding:0 8px}
+.tc .rowhead__name{max-width:104px;font-size:14px}
+.tc .cellbox{min-height:42px;padding:0 5px}
 .tc .cellbox__input{font-size:14px}
-.tc .sheet__computed{padding:10px 8px}
+.tc .sheet__computed{padding:10px 5px}
+.tc .realizedgrid :is(.cellbox,.sheet__computed){padding-left:12px;padding-right:12px}
 /* a última linha fica presa embaixo: o saldo está sempre à vista */
 .tc .sheet__row--acum{display:table-row}
 .tc .sheet__row--acum > td{position:sticky;bottom:0;z-index:2;border-top:1px solid var(--line-strong);border-bottom:0;background:color-mix(in srgb,var(--accent) 12%,var(--surface))!important;font-weight:700}
 .tc .sheet__row--acum > .sheet__rowhead{z-index:3}
 .tc .realizedgrid thead th:not(.sheet__corner){padding:8px 10px}
+/* celular deitado: linhas mais baixas, pra planilha caber na altura */
+.tc .is-baixa :is(.cellbox,.rowhead){min-height:36px}
+.tc .is-baixa :is(.cellbox__input,.rowhead__name){padding-top:6px;padding-bottom:6px}
+.tc .is-baixa :is(.sheet__computed,.sheet__rowhead--label){padding-top:8px;padding-bottom:8px}
+.tc .is-baixa .rowhead{padding-top:0;padding-bottom:0}
 .tc .sheet-savehint{min-height:0;margin:0;line-height:1.3}
 .tc .field label{display:none}
 .tc .monthpicker__trigger{min-height:44px;padding:8px 12px;font-size:15px}
@@ -580,6 +586,8 @@ footer{margin-top:46px;border-top:1px solid var(--line);padding:22px 0 40px;font
   .realizedcard{padding:16px 16px 18px}
   .realizedcard__head{flex-direction:column;align-items:stretch}
   .realizedcard__monthfield{flex:1;min-width:0}
+  .realizedcard__actions .tc-abrir{padding:8px 10px}
+  .realizedcard .monthpicker__trigger{gap:6px;padding:13px 10px}
   .diffcard{padding:16px 16px 18px}
   .diffstrip{grid-template-columns:1fr}
   /* altura pra uma planilha comum aparecer inteira, sem uma rolagem dentro
@@ -599,16 +607,25 @@ footer{margin-top:46px;border-top:1px solid var(--line);padding:22px 0 40px;font
   .cellbox{padding:0 8px}
   /* a realizada cabe inteira: gasto, projetado, realizado e diferença */
   .realizedgrid{width:100%}
-  .realizedgrid .sheet__corner,.realizedgrid .sheet__rowhead{min-width:74px}
-  .realizedgrid .sheet__rowhead--label{font-size:14px;line-height:1.3;overflow-wrap:anywhere}
-  .realizedgrid thead th:not(.sheet__corner){padding:10px 6px;font-size:10px;letter-spacing:0}
-  .realizedgrid .sheet__computed{padding-left:6px;padding-right:6px;font-size:13px;letter-spacing:-.02em}
-  .realizedgrid .cellbox{padding:0 6px}
+  .realizedgrid .sheet__corner,.realizedgrid .sheet__rowhead{width:99%;min-width:70px}
+  .realizedgrid .sheet__rowhead--label{padding-left:8px;padding-right:4px;font-size:13px;line-height:1.25;overflow-wrap:anywhere;hyphens:auto;-webkit-hyphens:auto}
+  .realizedgrid .sheet__corner{padding-left:8px;padding-right:4px}
+  .realizedgrid :is(td.sheet__rowhead,th.sheet__corner){white-space:normal}
+  .realizedgrid .sheet__un{display:block}
+  .realizedgrid thead th:not(.sheet__corner){padding:10px 5px;font-size:10px;letter-spacing:0}
+  .realizedgrid .sheet__computed{padding-left:5px;padding-right:5px;font-size:13px;letter-spacing:-.02em}
+  .realizedgrid .cellbox{padding:0 5px}
   .realizedgrid .cellbox__input{letter-spacing:-.03em}
   .cumcard{padding:16px 16px 18px}
   .cum__monthhead,.cum__cell{padding-left:10px;padding-right:10px}
 }
 @media (max-width:380px){
+  /* a realizada inteira também nos celulares de 360px */
+  .realizedgrid .sheet__corner,.realizedgrid .sheet__rowhead{min-width:64px}
+  .realizedgrid thead th:not(.sheet__corner){padding:10px 4px;font-size:9.5px}
+  .realizedgrid .sheet__computed{padding-left:4px;padding-right:4px;font-size:12px}
+  .realizedgrid .cellbox{padding:0 4px}
+  .realizedgrid .cellbox__input{max-width:72px}
   .herostats{gap:10px}
   .herostat{padding:16px}
   .card__body{padding:16px}

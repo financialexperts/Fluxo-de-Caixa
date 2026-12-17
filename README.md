@@ -11,6 +11,20 @@ App para alunos controlarem a própria receita e gastos mês a mês, com login i
 
 Cada aluno só vê os próprios dados (login separado, protegido por RLS no banco).
 
+## A planilha em tela cheia (o botão "Expandir")
+
+Nas duas abas, o botão **Expandir** abre só a planilha, na tela inteira, pra ver os meses sem ficar arrastando e mexer só nela. A planilha sai do cartão, entra na janela e volta pro lugar ao fechar (não é uma cópia), então tudo o que funciona nela funciona igual ali.
+
+- **O tamanho**: ao abrir, ela já vem com todos os meses na tela, quando dá pra ler. Os botões **−** e **+** (ou dois dedos, em pinça) mudam o tamanho, e o **Ver tudo** encaixa todos os meses na largura. Com meses demais pra caber, o botão diz **Ver mais**.
+- **Virar a tela** (só em celular e tablet): no Android, o navegador entra em tela cheia e trava deitado. O iPhone não deixa um site fazer isso, então a janela é que gira e o aluno vira o celular; funciona mesmo com a rotação da tela bloqueada.
+- **Fechar**: o botão, o Esc do teclado ou o "voltar" do celular (que não sai da página).
+- **Digitar no celular**: ao tocar numa célula, a planilha volta a ficar em pé e no tamanho normal, acima do teclado; ao terminar, volta a ser como estava. O "próximo" do teclado vai pro mês seguinte (na Realizada, pro gasto seguinte).
+- Na Projeção, a última linha é o **saldo acumulado**, presa embaixo: dá pra ver ele mudar a cada valor. Essa linha só aparece ali; na página, ele tem o cartão dele.
+
+O código fica em `frontend/js/tela-cheia.js` e `frontend/css/tela-cheia.css`, a **mesma cópia do Simulador da Cíntia**: o que mudar num, copie pro outro. Como a planilha aparece dentro da janela (o que some, os espaços) fica no `styles.css`, em "A planilha em tela cheia".
+
+No celular, fora da tela cheia, o "R$" sai de cada célula (o canto da planilha diz "em R$") pra caberem mais meses.
+
 ## Entrar com o Google
 
 Nas telas de entrar e de criar conta, o botão **Continuar com o Google** entra com a conta do Google, sem senha: quem ainda não tem conta ganha uma na hora (com o nome da conta do Google) e passa pela primeira configuração normalmente; quem já tem conta com o mesmo e-mail entra nela mesma.
@@ -26,6 +40,7 @@ Para funcionar, no painel do Supabase:
 index.html                     shell com as 3 telas: login, primeira configuração e planilha
 frontend/
   css/styles.css                todo o estilo visual
+  css/tela-cheia.css            a janela da planilha em tela cheia (a mesma no Simulador da Cíntia)
   js/config.js                  URL e chave do Supabase
   js/supabaseClient.js          inicializa o cliente Supabase
   js/format.js                  formatação de moeda e parsing de input
@@ -34,6 +49,7 @@ frontend/
   js/auth.js                    tela de entrar / criar conta / esqueci a senha
   js/google-auth.js             botão "Continuar com o Google" (o mesmo em todos os sistemas)
   js/onboarding.js              as duas etapas da primeira configuração
+  js/tela-cheia.js              o botão "Expandir": tela cheia, tamanho e virar a tela (idem)
   js/sheet.js                   a planilha, os cálculos e a gravação no Supabase
   js/app.js                     roteamento por sessão, tema, liga tudo
 backend/

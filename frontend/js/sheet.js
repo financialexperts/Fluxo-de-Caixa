@@ -14,7 +14,6 @@
   var selectedRealizedMonth = null;
   var months = [];
   var manualExtra = [];
-  var pendingFocus = null;    // {m, k}
   var computed = null;
   var scrollHintDismissed = false;
   var lastThead = "";         // o cabeçalho que está na tela (só é refeito se mudar)
@@ -501,13 +500,6 @@
     updateScrollHint();
     global.TelaCheia.ajustar();
     global.TelaCheia.margens(document.getElementById("sheet-scroll"));
-
-    if (pendingFocus) {
-      var sel = '[data-m="' + pendingFocus.m + '"][data-k="' + pendingFocus.k + '"]';
-      var el = document.querySelector(sel);
-      pendingFocus = null;
-      if (el) { el.focus(); el.select(); }
-    }
   }
 
   /* ============ tira do saldo acumulado (só leitura, mês em coluna) ============ */
@@ -891,9 +883,9 @@
         e.preventDefault();
         var key = input.getAttribute("data-k");
         var m = parseInt(input.getAttribute("data-m"), 10);
-        var nextM = Math.min(months.length - 1, m + 1);
-        pendingFocus = { m: nextM, k: key };
-        input.blur();
+        // o próximo mês do mesmo gasto (mudar o valor não refaz os campos)
+        var proximo = document.querySelector('#sheet-tbody [data-m="' + (m + 1) + '"][data-k="' + key + '"]');
+        if (proximo) proximo.focus(); else input.blur();
       });
     });
   }
