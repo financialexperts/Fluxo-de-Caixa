@@ -25,6 +25,16 @@ O código fica em `frontend/js/tela-cheia.js` e `frontend/css/tela-cheia.css`, a
 
 No celular, fora da tela cheia, o "R$" sai de cada célula (o canto da planilha diz "em R$") pra caberem mais meses.
 
+## Sem internet e o cadastro pela metade
+
+- Se a consulta ao banco falhar ao entrar, aparece **Não deu para abrir a sua planilha**, com o botão de tentar de novo (e ela abre sozinha quando a internet volta). O cadastro inicial só abre para quem é aluno novo de verdade: antes, uma queda de internet levava quem já tinha planilha para o cadastro, e os gastos ficavam repetidos.
+- O que o aluno digita no cadastro inicial fica num rascunho no navegador (`rascunho-cadastro:` + o id da conta, em `frontend/js/onboarding.js`). Se ele trocar de aplicativo no meio, continua de onde parou. O rascunho some quando o cadastro é concluído.
+- Na aba Realizada, as diferenças só aparecem depois que o aluno preenche algum valor do mês.
+
+## A tela de entrar
+
+A tela de entrar tem dois lados. Num fica a **capa**, que é só deste sistema: o nome, um título, uma frase, dois celulares com telas de verdade e uma figura. No outro, o **cartão de entrar**, igual em todos os sistemas. O visual é o `frontend/css/login.css`, uma **cópia idêntica em todos**: o que mudar num, copie pros outros. Os textos ficam no `index.html` (`class="auth__intro capa"`), e as imagens, em `frontend/img/login/`: `fluxo-…` (`-1` é o celular da frente, `-2` o de trás, cada um no claro e no escuro, e `-figura`). Os celulares são fotos das telas: se uma delas mudar muito, troque o arquivo por uma foto nova, com o mesmo nome e o mesmo tamanho.
+
 ## Entrar com o Google
 
 Nas telas de entrar e de criar conta, o botão **Continuar com o Google** entra com a conta do Google, sem senha: quem ainda não tem conta ganha uma na hora (com o nome da conta do Google) e passa pela primeira configuração normalmente; quem já tem conta com o mesmo e-mail entra nela mesma.
@@ -37,10 +47,13 @@ Para funcionar, no painel do Supabase:
 ## Estrutura de arquivos
 
 ```
-index.html                     shell com as 3 telas: login, primeira configuração e planilha
+index.html                      shell com as telas: login, primeira configuração, planilha e sem conexão
 frontend/
   css/styles.css                todo o estilo visual
   css/tela-cheia.css            a janela da planilha em tela cheia (a mesma no Simulador da Cíntia)
+  css/login.css                 a tela de entrar (a mesma em todos os sistemas)
+  img/login/                    as imagens da capa da tela de entrar
+  img/link-*.jpg                a imagem da prévia do link (WhatsApp)
   js/config.js                  URL e chave do Supabase
   js/supabaseClient.js          inicializa o cliente Supabase
   js/format.js                  formatação de moeda e parsing de input

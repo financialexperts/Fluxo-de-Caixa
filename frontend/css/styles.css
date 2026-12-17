@@ -331,7 +331,7 @@ input{font:inherit}
 .monthcell{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:11px 10px 11px 14px;min-height:46px}
 .monthcell__text{display:flex;flex-direction:column;gap:1px;min-width:0}
 .monthcell__name{font-family:var(--ff-display);font-weight:700;font-size:14px;letter-spacing:-.01em}
-.monthcell__year{font-family:var(--ff-mono);font-size:10.5px;color:var(--muted)}
+.monthcell__year{font-family:var(--ff-mono);font-size:10.5px;color:var(--ink-soft)}
 .monthcell__badge{align-self:flex-start;margin-top:3px;font-family:var(--ff-mono);font-size:9px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent-contrast);background:var(--accent);border-radius:999px;padding:2px 7px}
 .monthcell__remove{flex:none;width:22px;height:22px;border:1px solid var(--line);background:var(--surface);color:var(--muted);font-size:14px;line-height:1;cursor:pointer;opacity:.55;border-radius:6px;display:grid;place-items:center;transition:opacity .15s,color .15s,border-color .15s}
 .monthcell__remove:hover,.monthcell__remove:focus-visible{opacity:1;color:var(--danger);border-color:var(--danger)}
@@ -507,7 +507,7 @@ input{font:inherit}
 .cum__monthhead{padding:10px 16px;font-family:var(--ff-display);background:color-mix(in srgb,var(--accent) 10%,var(--surface-2))}
 .cum__monthhead.is-today{background:color-mix(in srgb,var(--accent) 24%,var(--surface-2))}
 .cum__monthname{display:block;font-weight:700;font-size:12.5px;text-transform:capitalize;letter-spacing:-.01em}
-.cum__monthyear{display:block;font-family:var(--ff-mono);font-size:10px;color:var(--muted);margin-top:1px}
+.cum__monthyear{display:block;font-family:var(--ff-mono);font-size:10px;color:var(--ink-soft);margin-top:1px}
 .cum__cell{padding:13px 16px;background:color-mix(in srgb,var(--accent) 6%,var(--surface))}
 .cum__cell.is-today{background:color-mix(in srgb,var(--accent) 16%,var(--surface))}
 .cum__cell span{font-family:var(--ff-mono);font-weight:700;font-size:14.5px;font-variant-numeric:tabular-nums}
