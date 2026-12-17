@@ -12,10 +12,11 @@
   }
   function shortMoney(v) {
     var a = Math.abs(v);
-    if (a >= 1e9) return "R$ " + trim(v / 1e9) + " bi";
-    if (a >= 1e6) return "R$ " + trim(v / 1e6) + " mi";
-    if (a >= 1e3) return "R$ " + trim(v / 1e3) + " mil";
-    return "R$ " + Math.round(v);
+    var sinal = v < 0 ? "-R$ " : "R$ "; // como no Format.money: -R$ 1,2 mil
+    if (a >= 1e9) return sinal + trim(a / 1e9) + " bi";
+    if (a >= 1e6) return sinal + trim(a / 1e6) + " mi";
+    if (a >= 1e3) return sinal + trim(a / 1e3) + " mil";
+    return (Math.round(a) ? sinal : "R$ ") + Math.round(a);
   }
 
   // Aceita "1.000,50", "1000,5", "1000.50", "1.000" e "R$ 1.000,00"

@@ -81,7 +81,9 @@
     var min = Math.min.apply(null, values.concat([0]));
     var span = (max - min) || 1;
     max = max + span * 0.15;
-    min = min - span * 0.15;
+    // sem saldo negativo, o gráfico começa no zero: um "R$ -1,2 mil" no eixo
+    // parecia uma dívida que não existe
+    if (min < 0) min = min - span * 0.15;
     span = max - min;
 
     // largura da margem esquerda calculada a partir do rótulo mais largo de fato

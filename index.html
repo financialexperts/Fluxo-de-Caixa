@@ -56,6 +56,17 @@
   </section>
 
   <!-- ============ LOGIN / CRIAR CONTA ============ -->
+  <!-- sem conexão: o app não conseguiu falar com o servidor -->
+  <section id="view-offline" class="panel" hidden>
+    <div class="card setup-card" role="alert">
+      <p class="card__kicker">Sem conexão</p>
+      <h2 class="card__title" id="offline-title">Não deu para abrir a sua planilha</h2>
+      <p class="card__sub" id="offline-text" style="margin-top:10px">Os seus dados continuam guardados na sua conta. Confira a internet e tente de novo.</p>
+      <div class="actions actions--1" style="margin-top:18px">
+        <button class="btn btn--primary glass" type="button" id="btn-retry">Tentar de novo</button>
+      </div>
+    </div>
+  </section>
   <section id="view-auth" class="panel auth" hidden>
     <div class="auth__intro">
       <h1>Organize seu dinheiro,<br>mês a mês.</h1>
@@ -411,11 +422,11 @@
 <footer>
   <div class="wrap">
     <p>Os valores ficam salvos com segurança na sua conta. Só você tem acesso aos seus dados.</p>
-    <p>Copyright © 2026 Guilherme Rezende e Financial Experts.</p>
+    <p>Copyright © 2026 Financial Experts.</p>
   </div>
 </footer>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js"></script>
 <script src="backend/js/finance.js"></script>
 <script src="frontend/js/config.js"></script>
 <script src="frontend/js/supabaseClient.js"></script>

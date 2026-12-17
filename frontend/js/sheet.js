@@ -92,6 +92,10 @@
       db.from("realized_income_entries").select("month,amount").eq("user_id", user.id)
     ]).then(function (res) {
       var catsRes = res[0], incRes = res[1], expRes = res[2], realRes = res[3], realIncRes = res[4];
+      // faltou uma parte: melhor avisar do que mostrar a planilha vazia, como
+      // se os gastos tivessem sumido
+      if (catsRes.error || incRes.error || expRes.error) return false;
+      if ([realRes, realIncRes].some(function (r) { return r.error && /fetch|network|load failed/i.test(r.error.message || ""); })) return false;
       categories = (catsRes.data || []).map(function (c) {
         return { id: c.id, name: c.name, monthly_estimate: Number(c.monthly_estimate) || 0, sort_order: c.sort_order };
       });
@@ -112,7 +116,8 @@
       realizedIncomeByMonth = {};
       (realIncRes.data || []).forEach(function (r) { realizedIncomeByMonth[normalizeMonth(r.month)] = Number(r.amount) || 0; });
       recomputeMonths();
-    });
+      return true;
+    }, function () { return false; });
   }
 
   /* ============ gravação (otimista) ============ */
@@ -642,7 +647,11 @@
       diffValueHTML(incDiff, incCell.hasReal, incDiff >= 0), "sheet__row--income", "sheet__rowhead--income");
 
     // ---- uma linha por gasto (projetado, realizado editável, diferença) ----
+    // temGasto / temReal: o aluno já preencheu alguma coisa deste mês? Antes
+    // disso não há o que comparar, e a diferença em vermelho assustava à toa.
     var totalReal = 0;
+    var temGasto = categories.some(function (c) { return computeRealizedCell(c.id, m).hasReal; });
+    var temReal = temGasto || incCell.hasReal;
     if (!categories.length) {
       rows += '<tr><td class="realized-empty" colspan="4">Nenhum gasto cadastrado ainda — adicione um na planilha de projeção.</td></tr>';
     } else {
@@ -666,11 +675,11 @@
     var balProj = computed.balance[m];
     var balReal = incCell.amount - totalReal;
     rows += gridRowHTML("Total gastos", "<span>" + moneyHTML(totalProj) + "</span>", "<span>" + moneyHTML(totalReal) + "</span>",
-      diffValueHTML(totalReal - totalProj, true, totalReal <= totalProj), "sheet__row--totalstart", "sheet__rowhead--computed");
+      diffValueHTML(totalReal - totalProj, temGasto, totalReal <= totalProj), "sheet__row--totalstart", "sheet__rowhead--computed");
     rows += gridRowHTML("Saldo",
       '<span class="' + (balProj < 0 ? "is-negative" : "is-positive") + '">' + moneyHTML(balProj) + "</span>",
       '<span class="' + (balReal < 0 ? "is-negative" : "is-positive") + '">' + moneyHTML(balReal) + "</span>",
-      diffValueHTML(balReal - balProj, true, balReal >= balProj), "", "sheet__rowhead--computed");
+      diffValueHTML(balReal - balProj, temReal, balReal >= balProj), "", "sheet__rowhead--computed");
 
     if (trocarLinhas(tbody, rows)) wireRealizedInputs();
     global.TelaCheia.ajustar();
@@ -684,10 +693,10 @@
     var diffEl = document.getElementById("realized-diff-value");
     if (projEl) projEl.textContent = Format.money(balProj);
     if (realEl) realEl.textContent = Format.money(balReal);
-    if (diffEl) diffEl.textContent = Format.money(diff);
+    if (diffEl) diffEl.textContent = temReal ? Format.money(diff) : "—";
     if (diffCell) {
       diffCell.classList.remove("is-positive", "is-negative");
-      diffCell.classList.add(diff < 0 ? "is-negative" : "is-positive");
+      if (temReal) diffCell.classList.add(diff < 0 ? "is-negative" : "is-positive");
     }
 
     renderRealizedHero();
@@ -994,13 +1003,17 @@
     }
   }
 
-  function show(u, p) {
+  // onFail: o que fazer quando não deu pra ler a planilha do banco
+  function show(u, p, onFail) {
     user = u; profile = p;
     manualExtra = [];
     selectedRealizedMonth = null;
     setHint("");
     setHint("", false, "realized-savehint");
-    loadAll().then(render);
+    loadAll().then(function (ok) {
+      if (ok) render();
+      else if (onFail) onFail();
+    });
   }
 
   global.SheetView = { mount: mount, show: show };

@@ -13,7 +13,39 @@
     el.value = isFinite(v) ? Format.fmtNum.format(v) : "";
   }
 
+  /* ============ rascunho do cadastro ============ */
+  // No celular, trocar de aplicativo pode descarregar a página, e o que ele
+  // digitou e ainda não concluiu some. Então cada mudança vai para o
+  // localStorage (uma chave por aluno) e volta quando o cadastro abrir de
+  // novo. O rascunho só é apagado quando o cadastro é salvo no banco.
+  var DRAFT_PREFIX = "rascunho-cadastro:";
+  var currentStep = 1;
+
+  function readDraft() {
+    if (!currentUser) return null;
+    try {
+      var d = JSON.parse(localStorage.getItem(DRAFT_PREFIX + currentUser.id));
+      return d && typeof d === "object" && Array.isArray(d.rows) ? d : null;
+    } catch (err) { return null; }
+  }
+  function writeDraft() {
+    if (!currentUser) return;
+    try {
+      localStorage.setItem(DRAFT_PREFIX + currentUser.id, JSON.stringify({
+        step: currentStep,
+        income: document.getElementById("ob-income").value,
+        period: document.getElementById("ob-period").value,
+        rows: rows.map(function (r) { return { name: r.nameEl.value, amount: r.valueEl.value }; })
+      }));
+    } catch (err) {}
+  }
+  function clearDraft() {
+    if (!currentUser) return;
+    try { localStorage.removeItem(DRAFT_PREFIX + currentUser.id); } catch (err) {}
+  }
+
   function setStep(n) {
+    currentStep = n;
     [1, 2, 3].forEach(function (i) {
       document.getElementById("step-" + i).hidden = n !== i;
       var tab = document.getElementById("step-tab-" + i);
@@ -30,7 +62,8 @@
     if (err) { err.textContent = msg || ""; err.classList.toggle("is-on", !!msg); }
   }
 
-  function addRow(name) {
+  // restored: veio do rascunho (não puxa o foco, que abriria o teclado)
+  function addRow(name, amount, restored) {
     rowSeq++;
     var wrap = document.createElement("div");
     wrap.className = "ob-row";
@@ -44,6 +77,7 @@
 
     var nameEl = wrap.querySelector(".ob-row__name");
     var valueEl = wrap.querySelector(".ob-row__amount");
+    if (amount) valueEl.value = amount;
     valueEl.addEventListener("blur", function () { moneyMaskBlur(valueEl); });
     wrap.querySelector(".ob-row__remove").addEventListener("click", function () {
       rows = rows.filter(function (r) { return r.wrapEl !== wrap; });
@@ -52,7 +86,7 @@
 
     document.getElementById("ob-rows").appendChild(wrap);
     rows.push({ id: rowSeq, nameEl: nameEl, valueEl: valueEl, wrapEl: wrap });
-    if (!name) nameEl.focus();
+    if (!name && !restored) nameEl.focus();
   }
 
   function resetRows() {
@@ -137,6 +171,11 @@
 
     document.getElementById("ob-step3-back").addEventListener("click", function () { setStep(2); });
     document.getElementById("ob-step3-finish").addEventListener("click", finish);
+
+    // digitou, saiu do campo, tocou numa sugestão ou mudou de etapa
+    ["input", "focusout", "click"].forEach(function (tipo) {
+      document.getElementById("view-onboarding").addEventListener(tipo, writeDraft);
+    });
   }
 
   function finish() {
@@ -193,6 +232,8 @@
         if (res.error) { return fail(res.error); }
         btn.disabled = false;
         btn.textContent = "Concluir e ver meu fluxo de caixa";
+        clearDraft();
+        currentUser = null; // o cadastro acabou: nada mais vai pro rascunho
         if (onComplete) onComplete();
       });
 
@@ -208,13 +249,15 @@
     currentUser = user;
     onComplete = doneCallback;
     resetRows();
-    document.getElementById("ob-income").value = profile && profile.monthly_income
-      ? Format.fmtNum.format(profile.monthly_income) : "";
-    document.getElementById("ob-period").value = "12";
+    var draft = readDraft();
+    document.getElementById("ob-income").value = draft ? String(draft.income || "")
+      : profile && profile.monthly_income ? Format.fmtNum.format(profile.monthly_income) : "";
+    document.getElementById("ob-period").value = draft ? String(draft.period || "") : "12";
+    if (draft) draft.rows.forEach(function (r) { addRow(String(r && r.name || ""), String(r && r.amount || ""), true); });
     setFieldError("ob-income", "");
     setFieldError("ob-period", "");
     document.getElementById("ob-rows-err").classList.remove("is-on");
-    setStep(1);
+    setStep(draft && (draft.step === 2 || draft.step === 3) ? draft.step : 1);
   }
 
   global.OnboardingView = { mount: mount, show: show };
