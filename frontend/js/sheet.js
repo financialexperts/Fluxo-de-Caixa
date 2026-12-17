@@ -17,6 +17,7 @@
   var pendingFocus = null;    // {m, k}
   var computed = null;
   var scrollHintDismissed = false;
+  var lastThead = "";         // o cabeçalho que está na tela (só é refeito se mudar)
   var colWidths = null;       // {value:{key:ch}, label:px} -- recalculado a cada render
 
   function normalizeMonth(d) { return String(d).slice(0, 7) + "-01"; }
@@ -157,6 +158,7 @@
     var raw = input.value.trim();
     var val = raw === "" ? 0 : Format.parseNumber(raw);
     if (!isFinite(val) || val < 0) val = 0;
+    input.value = Format.fmtNum.format(val);
 
     if (key === "income") {
       incomeByMonth[monthKey] = val;
@@ -346,6 +348,49 @@
     if (el && hint) hint.classList.toggle("is-on", el.scrollWidth > el.clientWidth + 2 && !scrollHintDismissed);
   }
 
+  /* ============ troca das linhas sem perder o foco ============ */
+  // Se a planilha tem as mesmas linhas e os mesmos campos, só os valores
+  // mudam, no lugar. Refazer a tabela inteira apagava o campo em que o aluno
+  // acabou de tocar (ou chegar com o Tab), e ele tinha que tocar de novo.
+  // Devolve true quando a tabela foi refeita (e os campos precisam ser ligados).
+  function assinatura(tbody) {
+    return Array.prototype.map.call(tbody.rows, function (tr) {
+      return tr.cells.length + ":" + Array.prototype.map.call(tr.querySelectorAll("input"), function (i) {
+        return i.id || i.getAttribute("data-cat-name") || i.getAttribute("data-cat") || i.getAttribute("data-k") || "receita";
+      }).join();
+    }).join("|");
+  }
+  function trocarCelula(td, novo) {
+    if (td.className !== novo.className) td.className = novo.className;
+    var i = td.querySelector("input"), n = novo.querySelector("input");
+    if (!i || !n) {
+      if (td.innerHTML !== novo.innerHTML) td.innerHTML = novo.innerHTML;
+      return;
+    }
+    if (i.id) return; // a linha "+ novo gasto" pode estar sendo preenchida
+    i.parentNode.className = n.parentNode.className;
+    i.style.width = n.style.width;
+    i.placeholder = n.placeholder;
+    i.title = n.title;
+    if (i !== document.activeElement) i.value = n.value;
+  }
+  function trocarLinhas(tbody, html) {
+    var novo = document.createElement("tbody");
+    novo.innerHTML = html;
+    if (!tbody.rows.length || assinatura(tbody) !== assinatura(novo)) {
+      tbody.innerHTML = html;
+      return true;
+    }
+    Array.prototype.forEach.call(tbody.rows, function (tr, r) {
+      Array.prototype.forEach.call(tr.cells, function (td, c) { trocarCelula(td, novo.rows[r].cells[c]); });
+    });
+    return false;
+  }
+
+  // "R$ 48,70" com o "R$" separado: no celular e na tela cheia ele some de
+  // cada célula (o canto da planilha diz "em R$") e cabem mais meses
+  function moneyHTML(v) { return Format.money(v).replace(/R\$\s/, '<span class="rs">R$\u00a0</span>'); }
+
   /* ============ render da tabela ============ */
   // um GASTO por LINHA e um MÊS por COLUNA: dá pra comparar o mesmo gasto
   // ao longo dos meses lendo a linha inteira, ou ver a "foto" de um mês
@@ -357,7 +402,7 @@
     var widthCh = colWidths.value[key] || MIN_VALUE_CH;
     return '<td class="sheet__cell' + (extraCls || "") + '">' +
       '<div class="cellbox' + muted + '"><span class="cellbox__affix">R$</span>' +
-      '<input type="text" inputmode="decimal" class="cellbox__input" style="width:' + widthCh + 'ch" placeholder="' + placeholder + '" ' +
+      '<input type="text" inputmode="decimal" enterkeyhint="next" autocomplete="off" class="cellbox__input" style="width:' + widthCh + 'ch" placeholder="' + placeholder + '" ' +
       'value="' + (cellState.isDefault ? "" : Format.fmtNum.format(val)) + '" ' +
       'data-m="' + m + '" data-k="' + key + '"></div></td>';
   }
@@ -383,10 +428,14 @@
     var todayKey = Fi.todayKey();
 
     // ---- cabeçalho: gasto (canto) | mês 1 | mês 2 | ... ----
-    var thead = '<tr><th class="sheet__corner">Gasto</th>';
+    var thead = '<tr><th class="sheet__corner">Gasto <span class="sheet__un">em R$</span></th>';
     months.forEach(function (m, col) { thead += monthHeadHTML(m, col, todayKey); });
     thead += "</tr>";
-    document.getElementById("sheet-thead").innerHTML = thead;
+    if (thead !== lastThead) {
+      lastThead = thead;
+      document.getElementById("sheet-thead").innerHTML = thead;
+      wireMonthRows();
+    }
 
     // ---- corpo: receita, cada gasto, "+ novo gasto", total, saldo — uma linha por item ----
     var body = "";
@@ -413,35 +462,45 @@
     // estiverem prontos, pra já nascer com o padrão certo em todos os meses.
     body += '<tr><td class="sheet__rowhead sheet__rowhead--add" id="sheet-addcat-head">' +
       '<div class="rowhead rowhead--ghost"><span class="rowhead__plus" aria-hidden="true">+</span>' +
-      '<input type="text" class="rowhead__name rowhead__name--ghost" id="sheet-newcat" placeholder="Nome do gasto"></div>' +
+      '<input type="text" class="rowhead__name rowhead__name--ghost" id="sheet-newcat" placeholder="Novo gasto" aria-label="Nome do novo gasto" enterkeyhint="next" autocomplete="off"></div>' +
       '<div class="newvalue" id="sheet-newcat-value-wrap" hidden>' +
       '<span class="newvalue__affix">R$</span>' +
-      '<input type="text" inputmode="decimal" class="newvalue__input" id="sheet-newcat-value" placeholder="0,00 por mês"></div></td>';
+      '<input type="text" inputmode="decimal" class="newvalue__input" id="sheet-newcat-value" placeholder="0,00/mês" aria-label="Valor do novo gasto por mês" enterkeyhint="done" autocomplete="off"></div></td>';
     months.forEach(function () { body += '<td class="cell--ghost"></td>'; });
     body += "</tr>";
 
     body += '<tr class="sheet__row--totalstart"><td class="sheet__rowhead sheet__rowhead--label sheet__rowhead--computed">Total gastos</td>';
     months.forEach(function (m) {
-      body += '<td class="sheet__computed' + (m === todayKey ? " is-today" : "") + '"><span>' + Format.money(computed.totalExpenses[m]) + '</span></td>';
+      body += '<td class="sheet__computed' + (m === todayKey ? " is-today" : "") + '"><span>' + moneyHTML(computed.totalExpenses[m]) + '</span></td>';
     });
     body += "</tr>";
 
     body += '<tr><td class="sheet__rowhead sheet__rowhead--label sheet__rowhead--computed">Saldo</td>';
     months.forEach(function (m) {
       var bal = computed.balance[m];
-      body += '<td class="sheet__computed' + (m === todayKey ? " is-today" : "") + '"><span class="' + (bal < 0 ? "is-negative" : "is-positive") + '">' + Format.money(bal) + '</span></td>';
+      body += '<td class="sheet__computed' + (m === todayKey ? " is-today" : "") + '"><span class="' + (bal < 0 ? "is-negative" : "is-positive") + '">' + moneyHTML(bal) + '</span></td>';
     });
     body += "</tr>";
 
-    document.getElementById("sheet-tbody").innerHTML = body;
+    // só na tela cheia: o saldo acumulado vem junto, preso embaixo da planilha
+    // (na página, ele tem o cartão dele logo depois)
+    body += '<tr class="sheet__row--acum"><td class="sheet__rowhead sheet__rowhead--label sheet__rowhead--computed">Saldo acumulado</td>';
+    months.forEach(function (m) {
+      var acum = computed.cumulative[m];
+      body += '<td class="sheet__computed"><span class="' + (acum < 0 ? "is-negative" : "is-positive") + '">' + moneyHTML(acum) + '</span></td>';
+    });
+    body += "</tr>";
 
-    wireMonthRows();
-    wireCells();
-    wireColHeads();
+    if (trocarLinhas(document.getElementById("sheet-tbody"), body)) {
+      wireCells();
+      wireColHeads();
+    }
     renderCumulative();
     renderHero();
     renderRealizedPanel();
     updateScrollHint();
+    global.TelaCheia.ajustar();
+    global.TelaCheia.margens(document.getElementById("sheet-scroll"));
 
     if (pendingFocus) {
       var sel = '[data-m="' + pendingFocus.m + '"][data-k="' + pendingFocus.k + '"]';
@@ -547,7 +606,7 @@
   // quem chama decide a direção.
   function diffValueHTML(diff, known, isGood) {
     if (!known) return '<span class="realizedgrid__diff-empty">—</span>';
-    return '<span class="' + (isGood ? "is-good" : "is-bad") + '">' + Format.money(diff) + '</span>';
+    return '<span class="' + (isGood ? "is-good" : "is-bad") + '">' + moneyHTML(diff) + '</span>';
   }
 
   function monthOptionLabel(m) { return Format.capitalize(Fi.monthLabel(m)) + " de " + Fi.yearOf(m); }
@@ -585,9 +644,9 @@
     var incBoxCls = "cellbox" + (incCell.hasReal ? "" : " cell--default");
     if (incCell.hasReal) incBoxCls += incDiff < 0 ? " is-bad" : " is-good";
     var incRealHTML = '<div class="' + incBoxCls + '"><span class="cellbox__affix">R$</span>' +
-      '<input type="text" inputmode="decimal" class="cellbox__input realized-money-input" style="width:' + widthCh + 'ch" placeholder="' + incPlaceholder + '" ' +
+      '<input type="text" inputmode="decimal" enterkeyhint="next" autocomplete="off" class="cellbox__input realized-money-input" style="width:' + widthCh + 'ch" placeholder="' + incPlaceholder + '" ' +
       'value="' + (incCell.hasReal ? Format.fmtNum.format(incCell.amount) : "") + '" data-income="1"></div>';
-    var rows = gridRowHTML("Receita", "<span>" + Format.money(incCell.projected) + "</span>", incRealHTML,
+    var rows = gridRowHTML("Receita", "<span>" + moneyHTML(incCell.projected) + "</span>", incRealHTML,
       diffValueHTML(incDiff, incCell.hasReal, incDiff >= 0), "sheet__row--income", "sheet__rowhead--income");
 
     // ---- uma linha por gasto (projetado, realizado editável, diferença) ----
@@ -603,9 +662,9 @@
         var boxCls = "cellbox" + (cell.hasReal ? "" : " cell--default");
         if (cell.hasReal) boxCls += diff > 0 ? " is-bad" : " is-good";
         var realHTML = '<div class="' + boxCls + '"><span class="cellbox__affix">R$</span>' +
-          '<input type="text" inputmode="decimal" class="cellbox__input realized-money-input" style="width:' + widthCh + 'ch" placeholder="' + placeholder + '" ' +
+          '<input type="text" inputmode="decimal" enterkeyhint="next" autocomplete="off" class="cellbox__input realized-money-input" style="width:' + widthCh + 'ch" placeholder="' + placeholder + '" ' +
           'value="' + (cell.hasReal ? Format.fmtNum.format(cell.amount) : "") + '" data-cat="' + cat.id + '"></div>';
-        rows += gridRowHTML(Format.esc(cat.name), "<span>" + Format.money(cell.projected) + "</span>", realHTML,
+        rows += gridRowHTML(Format.esc(cat.name), "<span>" + moneyHTML(cell.projected) + "</span>", realHTML,
           diffValueHTML(diff, cell.hasReal, diff <= 0));
       });
     }
@@ -614,16 +673,16 @@
     var totalProj = computed.totalExpenses[m];
     var balProj = computed.balance[m];
     var balReal = incCell.amount - totalReal;
-    rows += gridRowHTML("Total gastos", "<span>" + Format.money(totalProj) + "</span>", "<span>" + Format.money(totalReal) + "</span>",
+    rows += gridRowHTML("Total gastos", "<span>" + moneyHTML(totalProj) + "</span>", "<span>" + moneyHTML(totalReal) + "</span>",
       diffValueHTML(totalReal - totalProj, true, totalReal <= totalProj), "sheet__row--totalstart", "sheet__rowhead--computed");
     rows += gridRowHTML("Saldo",
-      '<span class="' + (balProj < 0 ? "is-negative" : "is-positive") + '">' + Format.money(balProj) + "</span>",
-      '<span class="' + (balReal < 0 ? "is-negative" : "is-positive") + '">' + Format.money(balReal) + "</span>",
+      '<span class="' + (balProj < 0 ? "is-negative" : "is-positive") + '">' + moneyHTML(balProj) + "</span>",
+      '<span class="' + (balReal < 0 ? "is-negative" : "is-positive") + '">' + moneyHTML(balReal) + "</span>",
       diffValueHTML(balReal - balProj, true, balReal >= balProj), "", "sheet__rowhead--computed");
 
-    tbody.innerHTML = rows;
-
-    wireRealizedInputs();
+    if (trocarLinhas(tbody, rows)) wireRealizedInputs();
+    global.TelaCheia.ajustar();
+    global.TelaCheia.margens(document.getElementById("realized-scroll"));
 
     // ---- diferença (mesmo espírito do "Saldo acumulado") ----
     var diff = balReal - balProj;
@@ -661,7 +720,7 @@
               setHint(res.error ? "Não foi possível salvar — verifique sua internet." : "Tudo salvo.", !!res.error, "realized-savehint");
             });
         }
-      } else {
+      } else if (realizedIncomeByMonth[m] !== val) {
         realizedIncomeByMonth[m] = val;
         upsertRealizedIncome(m, val);
       }
@@ -682,7 +741,7 @@
             setHint(res.error ? "Não foi possível salvar — verifique sua internet." : "Tudo salvo.", !!res.error, "realized-savehint");
           });
       }
-    } else {
+    } else if (!realizedByMonth[m] || realizedByMonth[m][catId] !== val) {
       if (!realizedByMonth[m]) realizedByMonth[m] = {};
       realizedByMonth[m][catId] = val;
       upsertRealizedExpense(catId, m, val);
@@ -694,7 +753,14 @@
     document.querySelectorAll(".realized-money-input").forEach(function (input) {
       input.addEventListener("focus", function () { input.select(); });
       input.addEventListener("blur", function () { commitRealizedInput(input); });
-      input.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); input.blur(); } });
+      // Enter (o "próximo" do teclado do celular) desce pro gasto seguinte
+      input.addEventListener("keydown", function (e) {
+        if (e.key !== "Enter") return;
+        e.preventDefault();
+        var todos = Array.prototype.slice.call(document.querySelectorAll(".realized-money-input"));
+        var proximo = todos[todos.indexOf(input) + 1];
+        if (proximo) proximo.focus(); else input.blur();
+      });
     });
   }
 
@@ -887,6 +953,29 @@
       manualExtra.push(next);
       months.push(next);
       render();
+      // mostra o mês que acabou de entrar
+      var box = document.getElementById("sheet-scroll");
+      box.scrollLeft = box.scrollWidth;
+    });
+
+    // a planilha em tela cheia (tela-cheia.js)
+    document.getElementById("btn-expandir").addEventListener("click", function () {
+      global.TelaCheia.abrir({
+        titulo: "Projeção de gastos",
+        planilha: document.getElementById("sheet-scroll"),
+        extras: [document.getElementById("btn-add-month")],
+        situacao: document.getElementById("sheet-savehint"),
+        botao: this
+      });
+    });
+    document.getElementById("btn-expandir-realizada").addEventListener("click", function () {
+      global.TelaCheia.abrir({
+        titulo: "Planilha realizada",
+        planilha: document.getElementById("realized-scroll"),
+        extras: [document.querySelector(".realizedcard__monthfield")],
+        situacao: document.getElementById("realized-savehint"),
+        botao: this
+      });
     });
 
     wireSheetTabs();
@@ -906,9 +995,10 @@
     var scrollEl = document.getElementById("sheet-scroll");
     if (scrollEl) {
       scrollEl.addEventListener("scroll", function () {
+        if (scrollHintDismissed || global.TelaCheia.aberta()) return;
         scrollHintDismissed = true;
         updateScrollHint();
-      }, { passive: true, once: true });
+      }, { passive: true });
     }
   }
 

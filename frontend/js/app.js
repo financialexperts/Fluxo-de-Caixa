@@ -61,6 +61,7 @@
       return;
     }
     if (!session) {
+      window.TelaCheia.fechar();
       document.getElementById("userbox").hidden = true;
       window.AuthView.reset();
       showView("auth");

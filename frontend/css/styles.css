@@ -295,9 +295,10 @@ input{font:inherit}
    o conteúdo não cabe. */
 .sheetcard{margin-top:18px;padding:20px 22px 22px}
 .sheetcard__head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.sheetcard__actions{display:flex;gap:8px}
 .sheet-savehint{min-height:18px;font-size:12px;color:var(--muted);margin-top:2px}
 .sheet-savehint.is-error{color:var(--danger)}
-.sheet-scroll{overflow:auto;margin-top:16px;border:1px solid var(--line);border-radius:var(--radius);-webkit-overflow-scrolling:touch;box-shadow:var(--shadow-sm);max-height:min(64vh,640px)}
+.sheet-scroll{overflow:auto;margin-top:16px;border:1px solid var(--line);border-radius:var(--radius);-webkit-overflow-scrolling:touch;box-shadow:var(--shadow-sm);max-height:max(340px,min(64vh,640px))}
 /* barra de rolagem fina e discreta em vez da barra padrão grossa do
    navegador, tanto no eixo vertical (gastos) quanto horizontal (meses). */
 .sheet-scroll{scrollbar-width:thin;scrollbar-color:var(--line-strong) transparent}
@@ -318,7 +319,12 @@ input{font:inherit}
 .sheet thead th:not(.sheet__corner){position:sticky;top:0;z-index:3}
 .sheet__corner{position:sticky;top:0;left:0;z-index:4;min-width:120px;background:var(--surface-2);border-right:1px solid var(--line);text-align:left;padding:12px 14px;font-family:var(--ff-mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .sheet__monthhead,.sheet__cell,.sheet__computed{border-left:1px solid var(--line)}
-.sheet__monthhead{padding:0;min-width:118px}
+.sheet__monthhead{padding:0;min-width:118px;text-align:left}
+/* "em R$" no canto: aparece quando o "R$" some das células (no celular e na
+   tela cheia) */
+.sheet__un{display:none;letter-spacing:0;text-transform:none}
+/* o saldo acumulado como linha da planilha: só na tela cheia */
+.sheet__row--acum{display:none}
 
 /* cabeçalho de uma coluna de mês: nome/ano de um lado, remover do outro,
    sempre via flex — nunca um em cima do outro. */
@@ -341,19 +347,22 @@ input{font:inherit}
 /* sem width fixo aqui: o JS mede o texto do maior nome de gasto e aplica a
    largura exata via style="width" — a coluna nasce pequena e só cresce se
    precisar, tipo autoajuste do Excel. */
-.rowhead__name{flex:1;min-width:0;border:0;background:transparent;padding:8px 4px;font-size:16px;font-family:var(--ff-display);font-weight:600;color:var(--ink);text-align:left;overflow:hidden;text-overflow:ellipsis}
+.rowhead__name{flex:1;min-width:0;max-width:240px;border:0;background:transparent;padding:8px 4px;font-size:16px;font-family:var(--ff-display);font-weight:600;color:var(--ink);text-align:left;overflow:hidden;text-overflow:ellipsis}
 .rowhead__name:focus{outline:none;background:var(--surface)}
 .rowhead__remove{flex:none;width:24px;height:24px;border:0;background:transparent;color:var(--muted);font-size:16px;line-height:1;cursor:pointer;opacity:.55;border-radius:6px;transition:opacity .15s,color .15s,background .15s}
 .rowhead__remove:hover{opacity:1;color:var(--danger);background:var(--surface)}
 .rowhead--ghost{cursor:pointer}
 .sheet__rowhead--add:hover{background:var(--accent-soft)}
 .rowhead__plus{flex:none;width:18px;height:18px;border-radius:50%;background:var(--accent-soft);color:var(--accent-ink);font-size:13px;font-weight:700;line-height:1;display:grid;place-items:center;pointer-events:none}
-.rowhead__name--ghost{color:var(--accent-ink);font-weight:500}
+/* width:0 + flex: o campo ocupa a coluna, sem alargar ela (um input sem
+   largura tem 20 letras, e a coluna dos nomes tomava o celular inteiro) */
+.rowhead__name--ghost{width:0;color:var(--accent-ink);font-weight:500}
+.rowhead__name--ghost::placeholder{color:var(--accent-ink);opacity:1}
 /* etapa 2 do "+ adicionar gasto": some até o nome ser confirmado, depois
    aparece embaixo pedindo o valor mensal padrão daquele gasto. */
 .newvalue{display:flex;align-items:center;gap:5px;padding:0 10px 8px 12px;border-top:1px solid var(--line)}
 .newvalue__affix{font-family:var(--ff-mono);font-size:11.5px;color:var(--muted);flex:none;margin-top:7px}
-.newvalue__input{flex:1;min-width:0;border:0;background:transparent;padding:7px 0;font-family:var(--ff-mono);font-size:16px;font-weight:500;color:var(--ink)}
+.newvalue__input{flex:1;width:0;min-width:0;border:0;background:transparent;padding:7px 0;font-family:var(--ff-mono);font-size:16px;font-weight:500;color:var(--ink)}
 .newvalue__input:focus{outline:none}
 .newvalue__input::placeholder{color:var(--accent-ink);opacity:.7}
 
@@ -419,6 +428,8 @@ input{font:inherit}
 /* ---------- Planilha realizada (mês selecionado: projetado x realizado) ---------- */
 .realizedcard{margin-top:18px;padding:20px 22px 22px}
 .realizedcard__head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.realizedcard__actions{display:flex;align-items:flex-end;gap:8px}
+.realizedcard__actions .tc-abrir{min-height:50px;border-radius:11px}
 .realizedcard__monthfield{min-width:200px}
 .realized-block__hint{display:block;text-transform:none;margin-top:2px;font-family:var(--ff-body);font-weight:400;font-size:11px;letter-spacing:normal;color:var(--muted)}
 
@@ -497,6 +508,35 @@ input{font:inherit}
 .cum__cell .is-negative{color:var(--warm)}
 .cum__cell .is-positive{color:var(--accent-ink)}
 
+/* ---------- A planilha em tela cheia (a janela é do tela-cheia.css) ---------- */
+/* mais justa, pra caberem mais meses: sem o "R$" em cada célula e com menos
+   espaço em volta. O tamanho da letra quem muda é o tela-cheia.js. */
+.tc :is(.rs,.cellbox__affix){display:none}
+.tc .sheet__un{display:inline}
+.tc .sheet__corner{min-width:0;padding:8px 10px}
+.tc .sheet__monthhead,.tc .sheet__rowhead{min-width:0}
+.tc .monthcell{min-height:44px;padding:6px 8px}
+.tc .monthcell__name{font-size:13px}
+.tc .sheet__rowhead--label{padding:10px;font-size:14px;white-space:nowrap}
+.tc .rowhead{min-height:42px;padding:4px 4px 4px 6px}
+.tc .rowhead__name{max-width:130px;font-size:14px}
+.tc .cellbox{min-height:42px;padding:0 8px}
+.tc .cellbox__input{font-size:14px}
+.tc .sheet__computed{padding:10px 8px}
+/* a última linha fica presa embaixo: o saldo está sempre à vista */
+.tc .sheet__row--acum{display:table-row}
+.tc .sheet__row--acum > td{position:sticky;bottom:0;z-index:2;border-top:1px solid var(--line-strong);border-bottom:0;background:color-mix(in srgb,var(--accent) 12%,var(--surface))!important;font-weight:700}
+.tc .sheet__row--acum > .sheet__rowhead{z-index:3}
+.tc .realizedgrid thead th:not(.sheet__corner){padding:8px 10px}
+.tc .sheet-savehint{min-height:0;margin:0;line-height:1.3}
+.tc .field label{display:none}
+.tc .monthpicker__trigger{min-height:44px;padding:8px 12px;font-size:15px}
+.tc .monthpicker__menu{max-height:min(280px,60vh)}
+.tc .is-larga .realizedcard__monthfield{width:210px}
+.tc .is-baixa .monthpicker__trigger,.tc .is-baixa .tc__extra .btn{min-height:40px}
+.tc .is-baixa .monthpicker__menu{max-height:min(240px,calc(100vw - 80px),calc(100vh - 70px))}
+.tc .tc__extra .btn{min-height:44px;border-radius:12px}
+
 /* ---------- Dialog (confirmação própria do sistema) ---------- */
 .dialog-backdrop{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(15,12,41,.45);opacity:0;pointer-events:none;transition:opacity .18s}
 [data-theme="dark"] .dialog-backdrop{background:rgba(0,0,0,.62)}
@@ -533,18 +573,38 @@ footer{margin-top:46px;border-top:1px solid var(--line);padding:22px 0 40px;font
   .actions{flex-direction:column-reverse}
   .herostat{padding:18px}
   .sheetcard{padding:16px 16px 18px}
-  .sheetcard__head{flex-direction:column}
+  .sheetcard__head{flex-direction:column;align-items:stretch;gap:12px}
+  .sheetcard__actions .btn{flex:1}
+  .sheet-savehint{min-height:0}
+  .sheet-scroll,.realized-scroll{margin-top:10px}
   .realizedcard{padding:16px 16px 18px}
   .realizedcard__head{flex-direction:column;align-items:stretch}
-  .realizedcard__monthfield{min-width:0}
+  .realizedcard__monthfield{flex:1;min-width:0}
   .diffcard{padding:16px 16px 18px}
   .diffstrip{grid-template-columns:1fr}
-  .sheet-scroll{max-height:min(58vh,560px)}
+  /* altura pra uma planilha comum aparecer inteira, sem uma rolagem dentro
+     da outra; quem tem muitos gastos rola aqui ou toca em Expandir */
+  .sheet-scroll{max-height:max(340px,min(78vh,640px))}
+  /* sem o "R$" em cada célula, cabem 2 meses em vez de 1 */
+  .sheet :is(.rs,.cellbox__affix){display:none}
+  .sheet__un{display:inline}
+  .sheet__corner{padding:10px}
   .sheet__corner,.sheet__rowhead{min-width:96px}
-  .sheet__monthhead{min-width:96px}
-  .sheet__computed{padding-left:10px;padding-right:10px}
-  .monthcell{padding-left:10px;padding-right:8px}
-  .cellbox{padding:0 10px;gap:3px}
+  .sheet__rowhead--label{padding-left:10px;padding-right:8px}
+  .rowhead{padding:6px 2px 6px 6px}
+  .rowhead__name{max-width:104px}
+  .sheet__monthhead{min-width:84px}
+  .sheet__computed{padding-left:8px;padding-right:8px}
+  .monthcell{padding-left:8px;padding-right:6px}
+  .cellbox{padding:0 8px}
+  /* a realizada cabe inteira: gasto, projetado, realizado e diferença */
+  .realizedgrid{width:100%}
+  .realizedgrid .sheet__corner,.realizedgrid .sheet__rowhead{min-width:74px}
+  .realizedgrid .sheet__rowhead--label{font-size:14px;line-height:1.3;overflow-wrap:anywhere}
+  .realizedgrid thead th:not(.sheet__corner){padding:10px 6px;font-size:10px;letter-spacing:0}
+  .realizedgrid .sheet__computed{padding-left:6px;padding-right:6px;font-size:13px;letter-spacing:-.02em}
+  .realizedgrid .cellbox{padding:0 6px}
+  .realizedgrid .cellbox__input{letter-spacing:-.03em}
   .cumcard{padding:16px 16px 18px}
   .cum__monthhead,.cum__cell{padding-left:10px;padding-right:10px}
 }

@@ -16,7 +16,6 @@
       '<button type="button" class="btn btn--ghost glass" data-dialog-cancel></button>' +
       '<button type="button" class="btn btn--primary glass" data-dialog-confirm></button>' +
       '</div></div>';
-    document.body.appendChild(backdrop);
     titleEl = backdrop.querySelector("#dialog-title");
     msgEl = backdrop.querySelector("#dialog-msg");
     cancelBtn = backdrop.querySelector("[data-dialog-cancel]");
@@ -27,7 +26,9 @@
     backdrop.addEventListener("click", function (e) { if (e.target === backdrop) close(false); });
     document.addEventListener("keydown", function (e) {
       if (!backdrop.classList.contains("is-on")) return;
-      if (e.key === "Escape") close(false);
+      if (e.key !== "Escape") return;
+      e.preventDefault(); // na tela cheia, o Esc fecha só esta janela
+      close(false);
     });
   }
 
@@ -48,6 +49,8 @@
     confirmBtn.textContent = opts.confirmLabel || "Confirmar";
     confirmBtn.classList.toggle("btn--danger", !!opts.danger);
     cancelBtn.textContent = opts.cancelLabel || "Cancelar";
+    // com a planilha em tela cheia, a confirmação abre dentro dela
+    (document.querySelector("dialog[open] .tc__dentro") || document.body).appendChild(backdrop);
     lastFocus = document.activeElement;
     backdrop.classList.add("is-on");
     confirmBtn.focus();

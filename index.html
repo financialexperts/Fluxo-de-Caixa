@@ -13,6 +13,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="frontend/css/styles.css">
+<link rel="stylesheet" href="frontend/css/tela-cheia.css">
 </head>
 <body>
 
@@ -279,7 +280,10 @@
             <p class="card__kicker">Sua planilha</p>
             <h2 class="card__title">Projeção de gastos</h2>
           </div>
-          <button class="btn btn--ghost glass btn--sm" type="button" id="btn-add-month">+ Adicionar mês</button>
+          <div class="sheetcard__actions">
+            <button class="btn btn--ghost glass btn--sm" type="button" id="btn-add-month">+ Adicionar mês</button>
+            <button class="btn btn--ghost glass btn--sm tc-abrir" type="button" id="btn-expandir" aria-haspopup="dialog"><svg class="tc-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14.5 4H20v5.5M9.5 20H4v-5.5M20 4l-6.5 6.5M4 20l6.5-6.5"/></svg>Expandir</button>
+          </div>
         </div>
         <p class="sheet-savehint" id="sheet-savehint" aria-live="polite">&nbsp;</p>
         <div class="sheet-scroll" id="sheet-scroll">
@@ -288,7 +292,7 @@
             <tbody id="sheet-tbody"></tbody>
           </table>
         </div>
-        <p class="sheet-scrollhint" id="sheet-scrollhint" aria-hidden="true">◄ arraste para o lado para ver os outros meses ►</p>
+        <p class="sheet-scrollhint" id="sheet-scrollhint" aria-hidden="true">Arraste para o lado ou toque em Expandir para ver todos os meses</p>
       </div>
 
       <div class="cumcard card">
@@ -344,6 +348,7 @@
                 <div class="monthpicker__menu" id="realized-month-menu" role="listbox" aria-labelledby="realized-month-label" hidden></div>
               </div>
             </div>
+            <button class="btn btn--ghost glass btn--sm tc-abrir" type="button" id="btn-expandir-realizada" aria-haspopup="dialog"><svg class="tc-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14.5 4H20v5.5M9.5 20H4v-5.5M20 4l-6.5 6.5M4 20l6.5-6.5"/></svg>Expandir</button>
           </div>
         </div>
         <p class="card__sub">Veja o que foi projetado para o mês escolhido e <strong>informe o quanto você realmente gastou em cada item.</strong></p>
@@ -353,7 +358,7 @@
           <table class="sheet realizedgrid" id="realized-table">
             <thead>
               <tr>
-                <th class="sheet__corner">Gasto</th>
+                <th class="sheet__corner">Gasto <span class="sheet__un">em R$</span></th>
                 <th>Projetado</th>
                 <th>Realizado</th>
                 <th>Diferença</th>
@@ -420,6 +425,7 @@
 <script src="frontend/js/auth.js"></script>
 <script src="frontend/js/google-auth.js"></script>
 <script src="frontend/js/onboarding.js"></script>
+<script src="frontend/js/tela-cheia.js"></script>
 <script src="frontend/js/sheet.js"></script>
 <script src="frontend/js/app.js"></script>
 </body>
